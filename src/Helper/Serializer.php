@@ -86,11 +86,12 @@ class Serializer
                         // assumes date format is valid and will not break js...
                         if (is_string($val)) {
                             $rs = '"' . $this->getCharsetEncoder()->encodeEntities($val, null, $charsetEncoding) . '"';
-                            // DateTimeInterface is not present in php 5.4...
-                        } elseif (is_a($val, 'DateTimeInterface') || is_a($val, 'DateTime')) {
-                            $rs = '"' . $val->format($this->dateTimeFormat) . '"';
                         } elseif (is_int($val)) {
                             $rs = '"' . date($this->dateTimeFormat, $val) . '"';
+                        // DateTimeInterface is not present in php 5.4...
+                        /// @todo check: will this emit a php waning on php 8.6+ if $val is bool, float, array, resource, etc?
+                        } elseif (is_a($val, 'DateTimeInterface') || is_a($val, 'DateTime')) {
+                            $rs = '"' . $val->format($this->dateTimeFormat) . '"';
                         } else {
                             // not really a good idea here: but what should we output anyway?
                             $this->getLogger()->warning('JSON-RPC: ' . __METHOD__ . ": the datetime Value to be serialized is of unsupported php type " . gettype($val));
